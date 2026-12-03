@@ -193,7 +193,7 @@ MAX_EXTRA = 100
 CRIPTO_EX = {'COINBASE', 'KRAKEN', 'BITSTAMP', 'BINANCE', 'BITFINEX', 'BYBIT', 'OKX'}
 GENERICAS = {'banco', 'grupo', 'group', 'compania', 'compañía', 'the', 'first', 'general', 'american', 'international',
              'global', 'united', 'national', 'royal', 'new', 'china', 'industrias', 'iShares'.lower(), 'vanguard', 'amundi', 'xtrackers'}
-SUFIJOS = re.compile(r'(,?\s+(a/s(\s+class [a-c])?|inc\.?|incorporated|corp\.?|corporation|co\.?|ltd\.?|limited|plc|s\.?a\.?|s\.?p\.?a\.?|se|n\.?v\.?|ag|'
+SUFIJOS = re.compile(r'(,?\s+(a/s(\s+class [a-c])?|inc\.?|incorporated|corp\.?|corporation|co\.?|ltd\.?|limited|plc|pbc|s\.?a\.?|s\.?p\.?a\.?|se|n\.?v\.?|ag|'
                      r'holdings?|group|class [a-c]|ordinary shares?|adr|reg\.?|registered shares?)|\s*\(.*?\)|\s*/.*)$', re.I)
 
 def limpiar(nombre):
@@ -223,7 +223,8 @@ def extras():
         if len(nombre) < 3 or (t.get('isin') and t['isin'] in isins) or ticker in ticks or nombre.lower() in names:
             continue
         palabras = nombre.split()
-        corto = palabras[0] if len(palabras) > 1 and len(palabras[0]) >= 5 and palabras[0].lower() not in GENERICAS else nombre
+        primera = palabras[0].strip(' ,.;:')
+        corto = primera if len(palabras) > 1 and len(primera) >= 5 and primera.lower() not in GENERICAS else nombre
         exchange = t['key'].split(':')[0]
         q = (f'"{corto}" (cripto OR criptomoneda OR precio) when:7d' if exchange in CRIPTO_EX else f'"{corto}" {MERCADO} when:7d')
         e = empresa(t['key'], corto, isin=[t['isin']] if t.get('isin') else [], tickers=[ticker] if ticker else [], q=q)
